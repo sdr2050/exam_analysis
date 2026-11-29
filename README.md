@@ -8,7 +8,7 @@ All parsing and analytics run 100% locally in the browser with no backend server
 
 ## Deploy on Cloudflare (Free Tier)
 
-This project is pre-configured with `wrangler.jsonc`, `.nvmrc` (Node 22), `public/_headers`, and `public/_redirects` for Cloudflare's free tier (unlimited static asset requests).
+This project is pre-configured with `wrangler.jsonc` (with built-in SPA fallback), `.nvmrc` (Node 22), and `public/_headers` for Cloudflare's free tier (unlimited static asset requests).
 
 ### Option A: Auto-Deploy from GitHub (Recommended)
 1. Push this repository to GitHub.
