@@ -3,10 +3,15 @@
   "private": true,
   "version": "0.0.0",
   "type": "module",
+  "engines": {
+    "node": ">=20.19.0"
+  },
   "scripts": {
     "dev": "vite --port=3000 --host=0.0.0.0",
     "build": "vite build",
     "preview": "vite preview",
+    "deploy:cloudflare": "npm run build && npx wrangler deploy",
+    "preview:cloudflare": "npm run build && npx wrangler dev",
     "clean": "rm -rf dist server.js",
     "lint": "tsc --noEmit"
   },
