@@ -51,12 +51,10 @@ function normalizeName(val: unknown): string {
   return String(val).trim().toUpperCase().replace(/\s+/g, " ");
 }
 
-/**
- * Parses an uploaded CSV, TSV, XLSX, or XLS file containing Stu_Name, CBSE_Roll_No, and Section.
- */
-export async function parseSectionMappingFile(file: File): Promise<ParsedSectionFile> {
-  const buffer = await file.arrayBuffer();
-  const workbook = XLSX.read(buffer, { type: "array", raw: false });
+function extractSectionMappingFromWorkbook(
+  workbook: XLSX.WorkBook,
+  fileName: string
+): ParsedSectionFile {
   const firstSheetName = workbook.SheetNames[0];
   if (!firstSheetName) {
     throw new Error("The uploaded file contains no readable sheets.");
@@ -154,11 +152,31 @@ export async function parseSectionMappingFile(file: File): Promise<ParsedSection
   }
 
   return {
-    fileName: file.name,
+    fileName,
     entries,
     rollToSection,
     nameToSection,
   };
+}
+
+/**
+ * Synchronously parses a delimited CSV/TSV string containing Stu_Name, CBSE_Roll_No, and Section.
+ */
+export function parseSectionMappingText(
+  text: string,
+  fileName = "sections.csv"
+): ParsedSectionFile {
+  const workbook = XLSX.read(text, { type: "string", raw: false });
+  return extractSectionMappingFromWorkbook(workbook, fileName);
+}
+
+/**
+ * Parses an uploaded CSV, TSV, XLSX, or XLS file containing Stu_Name, CBSE_Roll_No, and Section.
+ */
+export async function parseSectionMappingFile(file: File): Promise<ParsedSectionFile> {
+  const buffer = await file.arrayBuffer();
+  const workbook = XLSX.read(buffer, { type: "array", raw: false });
+  return extractSectionMappingFromWorkbook(workbook, file.name);
 }
 
 /**

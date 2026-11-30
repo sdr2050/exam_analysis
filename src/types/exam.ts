@@ -15,6 +15,7 @@ export const CBSE_SUBJECT_CODES: Record<string, string> = {
   "042": "Physics",
   "043": "Chemistry",
   "044": "Biology",
+  "046": "Engineering Graphics",
   "048": "Physical Education",
   "049": "Painting",
   "054": "Business Studies",

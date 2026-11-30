@@ -8,8 +8,14 @@ import {
   RotateCcw,
 } from "lucide-react";
 import { parseCbseGazette } from "../utils/gazetteParser";
+import { applySectionMappingToGazette, parseSectionMappingText } from "../utils/sectionMapper";
 import { ParsedGazette } from "../types/exam";
-import { SAMPLE_GAZETTE_TEXT, SAMPLE_GAZETTE_FILENAME } from "../data/sampleGazette";
+import {
+  SAMPLE_GAZETTE_TEXT,
+  SAMPLE_GAZETTE_FILENAME,
+  SAMPLE_SECTION_CSV,
+  SAMPLE_SECTION_FILENAME,
+} from "../data/sampleGazette";
 
 interface UploadModalProps {
   isOpen: boolean;
@@ -89,7 +95,22 @@ export const UploadModal: React.FC<UploadModalProps> = ({
   };
 
   const handleLoadSample = () => {
-    processFileContent(SAMPLE_GAZETTE_TEXT, SAMPLE_GAZETTE_FILENAME);
+    setIsProcessing(true);
+    setError(null);
+    try {
+      const parsed = parseCbseGazette(SAMPLE_GAZETTE_TEXT, SAMPLE_GAZETTE_FILENAME);
+      const defaultSections = parseSectionMappingText(
+        SAMPLE_SECTION_CSV,
+        SAMPLE_SECTION_FILENAME
+      );
+      const withSections = applySectionMappingToGazette(parsed, defaultSections);
+      onGazetteLoaded(withSections);
+      setIsProcessing(false);
+      onClose();
+    } catch (err: any) {
+      setError(`Failed to load demo gazette: ${err?.message || "Unknown error"}`);
+      setIsProcessing(false);
+    }
   };
 
   return (

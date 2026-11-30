@@ -119,6 +119,7 @@ CBSE_SUBJECT_CODES: Dict[str, str] = {
     "042": "Physics",
     "043": "Chemistry",
     "044": "Biology",
+    "046": "Engineering_Graphics",
     "048": "Physical_Education",
     "049": "Painting",
     "054": "Business_Studies",
@@ -162,7 +163,8 @@ GRADE_COLORS: Dict[str, str] = {
     "E": "#E11D48",
 }
 
-DEMO_FILE_PATH = Path(__file__).parent / "demo_gazette_00000.txt"
+DEMO_FILE_PATH = Path(__file__).parent / "demo_exam_results_data.txt"
+DEMO_SECTION_FILE_PATH = Path(__file__).parent / "cbse_students-v3.csv"
 
 
 def subject_display_name(code: str) -> str:
@@ -845,10 +847,25 @@ with st.sidebar:
     section_matched_count = 0
     selected_global_sections: List[str] = []
     active_section_note = ""
+    active_section_filename = ""
 
+    section_bytes: Optional[bytes] = None
     if section_file is not None:
+        section_bytes = section_file.getvalue()
+        active_section_filename = section_file.name
+    elif is_demo and DEMO_SECTION_FILE_PATH.exists():
+        use_default_sections = st.checkbox(
+            f"Use Default Section File ({DEMO_SECTION_FILE_PATH.name})",
+            value=True,
+            help="Automatically loads the bundled section mapping for the demo gazette.",
+        )
+        if use_default_sections:
+            section_bytes = DEMO_SECTION_FILE_PATH.read_bytes()
+            active_section_filename = DEMO_SECTION_FILE_PATH.name
+
+    if section_bytes is not None and active_section_filename:
         merged_df, available_sections, section_matched_count, sec_err = parse_and_merge_section_file(
-            full_df, section_file.getvalue(), section_file.name
+            full_df, section_bytes, active_section_filename
         )
         if sec_err:
             st.error(sec_err)
@@ -858,7 +875,7 @@ with st.sidebar:
             full_df = merged_df
             named_sec_cnt = len([s for s in available_sections if s != "Unassigned"])
             st.success(
-                f"Matched **{section_matched_count} / {len(full_df)}** students across **{named_sec_cnt}** section(s)."
+                f"Matched **{section_matched_count} / {len(full_df)}** students across **{named_sec_cnt}** section(s) (`{active_section_filename}`)."
             )
             selected_global_sections = st.multiselect(
                 "Filter Dashboard by Section",
@@ -887,7 +904,9 @@ with st.sidebar:
     st.markdown("#### Active File")
     st.code(active_filename, language=None)
     if is_demo:
-        st.caption("Loaded synthetic demo gazette. Upload your own `.TXT` file above to analyze real results.")
+        st.caption(
+            "Loaded synthetic demo gazette (`demo_exam_results_data.txt`) with default sections (`cbse_students-v3.csv`). Upload your own files above to analyze real results."
+        )
 
     st.divider()
     st.markdown("#### Exports & Print Report")

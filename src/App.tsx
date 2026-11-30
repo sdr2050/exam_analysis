@@ -8,10 +8,16 @@ import { parseCbseGazette, recomputeGazetteFromCandidates } from "./utils/gazett
 import {
   applySectionMappingToGazette,
   clearSectionMappingFromGazette,
+  parseSectionMappingText,
   ParsedSectionFile,
 } from "./utils/sectionMapper";
 import { ParsedGazette, CandidateRecord } from "./types/exam";
-import { SAMPLE_GAZETTE_TEXT, SAMPLE_GAZETTE_FILENAME } from "./data/sampleGazette";
+import {
+  SAMPLE_GAZETTE_TEXT,
+  SAMPLE_GAZETTE_FILENAME,
+  SAMPLE_SECTION_CSV,
+  SAMPLE_SECTION_FILENAME,
+} from "./data/sampleGazette";
 import {
   exportCompleteResultCSV,
   exportSubjectAnalysisCSV,
@@ -28,11 +34,20 @@ import { UploadModal } from "./components/UploadModal";
 import { SectionUploadModal } from "./components/SectionUploadModal";
 import { PrintableReport } from "./components/PrintableReport";
 
+function buildDefaultSampleGazette(): ParsedGazette {
+  const base = parseCbseGazette(SAMPLE_GAZETTE_TEXT, SAMPLE_GAZETTE_FILENAME);
+  const defaultSections = parseSectionMappingText(
+    SAMPLE_SECTION_CSV,
+    SAMPLE_SECTION_FILENAME
+  );
+  return applySectionMappingToGazette(base, defaultSections);
+}
+
 export default function App() {
-  // Initialize with bundled sample gazette for instant zero-latency load
-  const [fullGazette, setFullGazette] = useState<ParsedGazette>(() => {
-    return parseCbseGazette(SAMPLE_GAZETTE_TEXT, SAMPLE_GAZETTE_FILENAME);
-  });
+  // Initialize with bundled demo gazette + default section mapping for instant zero-latency load
+  const [fullGazette, setFullGazette] = useState<ParsedGazette>(() =>
+    buildDefaultSampleGazette()
+  );
 
   const [selectedSections, setSelectedSections] = useState<string[]>([]);
   const [activeTab, setActiveTab] = useState<"overview" | "subjects" | "custom" | "students">("overview");
@@ -94,7 +109,7 @@ export default function App() {
   };
 
   const handleResetToSample = () => {
-    const sample = parseCbseGazette(SAMPLE_GAZETTE_TEXT, SAMPLE_GAZETTE_FILENAME);
+    const sample = buildDefaultSampleGazette();
     setFullGazette(sample);
     setSelectedSections([]);
     setDrillDownBand(undefined);
@@ -103,7 +118,7 @@ export default function App() {
     setDrillDownStatuses(undefined);
     setDirectorySubject(undefined);
     setDirectoryStatuses(undefined);
-    showToast("Restored sample demo gazette");
+    showToast("Restored demo gazette & default sections");
   };
 
   const handleGazetteLoaded = (newGazette: ParsedGazette) => {
